@@ -218,30 +218,35 @@ same, which is what cohesion wants.
 
 ## 7. Services and Rates page — a link per massage type (added 2026-12-04)
 
-Each of the eight sessions is its own Acuity booking category, and the scheduler's
-client-side router serves `/schedule/<owner>/category/<category>/appointments` with the
-category name URL-encoded. The live bundle builds exactly those URLs itself
-(`encodeURIComponent` of the category name), so the links below use Acuity's own
-encoding: spaces as `%20`, and the slash in CRANIOSACRAL/MIGRAINE as `%2F`.
+Each of the eight sessions is its own Acuity booking category. Category names were
+changed to Title Case on 2026-12-15, so the encoded segments below use the NEW
+names, not the old `BOOK THERAPEUTIC ... SESSION` ones.
 
 Base: `https://app.squarespacescheduling.com/schedule/6b24f1f3/category/` … `/appointments`
 
-| Massage type | Category segment |
-|---|---|
-| Clinical Therapeutic Massage | `BOOK%20CLINICAL%20THERAPEUTIC%20MASSAGE%20SESSION` |
-| Therapeutic Deep Tissue Massage | `BOOK%20THERAPEUTIC%20DEEP%20TISSUE%20MASSAGE%20SESSION` |
-| Therapeutic Traditional Thai Massage | `BOOK%20THERAPEUTIC%20TRADITIONAL%20THAI%20MASSAGE%20SESSION` |
-| Therapeutic Swedish Massage | `BOOK%20THERAPEUTIC%20SWEDISH%20MASSAGE%20SESSION` |
-| Therapeutic Assisted Stretching | `BOOK%20THERAPEUTIC%20ASSISTED%20STRETCHING%20SESSION` |
-| Therapeutic Craniosacral / Migraine | `BOOK%20THERAPEUTIC%20CRANIOSACRAL%2FMIGRAINE%20SESSION` |
-| Therapeutic Foot Massage | `BOOK%20THERAPEUTIC%20FOOT%20MASSAGE%20SESSION` |
-| Therapeutic Prenatal Massage | `BOOK%20THERAPEUTIC%20PRENATAL%20MASSAGE%20SESSION` |
+| Massage type | Category name in Acuity | Encoded segment |
+|---|---|---|
+| Clinical Therapeutic Massage | `Clinical Therapeutic Massage` | `Clinical%20Therapeutic%20Massage` |
+| Deep Tissue Massage | `Deep Tissue Massage` | `Deep%20Tissue%20Massage` |
+| Traditional Thai Massage | `Traditional Thai Massage` | `Traditional%20Thai%20Massage` |
+| Swedish Massage | `Swedish Massage` | `Swedish%20Massage` |
+| Assisted Stretching | `Assisted Stretching` | `Assisted%20Stretching` |
+| Craniosacral / Migraine | `Craniosacral / Migraine` | `Craniosacral%20%2F%20Migraine` |
+| Foot Massage | `Foot Massage` | `Foot%20Massage` |
+| Prenatal Massage | `Prenatal Massage` | `Prenatal%20Massage` |
 
-Expected behaviour on click: the visitor lands on that session's date and time step,
-skipping the category and service pickers. This is verified against the live bundle's
-route table on 2026-12-04 but has not been clicked in a browser; check one link before
-publishing. Fallback if it lands somewhere unexpected: point every link at
-`https://app.squarespacescheduling.com/schedule/6b24f1f3`.
+**Every link on this page has to be repointed in Airo after the Acuity
+rename.** The old segments stop matching the moment the category is renamed,
+so any Airo button still pointing at `BOOK%20CLINICAL%20...` will miss.
+
+Unverified, and this is the one risk here: Acuity's server returns a
+byte-identical page for any category segment, a bogus one, and no filter at
+all (checked 2026-12-15, the only difference in the response is the session
+id and a nonce). Filtering is client-side. So nothing above is confirmed to
+actually land on the right step. Click one link in a real browser before
+publishing. If they do not work, point every link at
+`https://app.squarespacescheduling.com/schedule/6b24f1f3` instead and let
+the visitor pick their session.
 
 On the page itself: eight one-line cards (the one-liners are in section 2, step 1), each
 card carrying its own link labelled "Book this session"; then the single price ladder
@@ -301,9 +306,65 @@ so the scheduler can live inside the site instead of linking out.
 5. Optional: embed the gift store the same way on the Gift Certificates page with
    `src="https://app.squarespacescheduling.com/catalog/6b24f1f3"` so certificate
    purchases stay in-site too.
-6. The per-massage links (section 7) stay on Services and Rates. Test both forms in a
-   browser: the category path, and
-   `https://app.squarespacescheduling.com/schedule/6b24f1f3?appointmentType=category:BOOK%20CLINICAL%20THERAPEUTIC%20MASSAGE%20SESSION`.
-   If the param form works and the embed forwards parent params, the per-massage links
-   can point at the Airo Book page with the param appended and visitors never leave the
-   site.
+6. The per-massage links (section 7) stay on Services and Rates. The param form was
+   tested 2026-12-15 and does nothing: `?appointmentType=category:...` returns a
+   byte-identical page for any value, including a bogus category. Use the path form
+   in section 7 instead. If a param form is ever wanted, it needs a fresh test, since
+   the one documented here is dead.
+
+---
+
+## 10. Acuity admin edit list, 2026-12-15
+
+Everything here is typed into Acuity admin. None of it can be done from this
+repo or from CSS, and CSS cannot rewrite text at all, only style it.
+
+### Products (Acuity > Products)
+
+| # | Find | Replace with |
+|---|---|---|
+| 1 | `$1260 Holiday Special (Save $70)` | `$1,260 Holiday Special (Save $70)` |
+| 2 | `$1575 Holiday Special (Save $100)` | `$1,575 Holiday Special (Save $100)` |
+| 3 | `$2500 Holiday Special (Save $140)` | `$2,500 Holiday Special (Save $140)` |
+| 4 | `$4000 Gift Certificate Deal (Save $250)` | `$4,000 Gift Certificate Deal (Save $250)` |
+| 5 | `$5000 Gift Certificate Deal (Save $300)` | `$5,000 Gift Certificate Deal (Save $300)` |
+| 6 | `$550 Discount Deal (Save $25)` | `$550 Gift Certificate Deal (Save $25)` |
+| 7 | `$265 Gift Certificate ` | `$265 Gift Certificate`, delete the trailing space |
+
+### Store categories
+
+| # | Find | Replace with |
+|---|---|---|
+| 8 | `CURRENT SPECIAL:  Holiday Special (Offer ends 01/10/2027)` | one space after the colon, not two |
+| 9 | `PURCHASE GIFT CERTIFICATE DEALS` | `Gift Certificate Deals` |
+| 10 | `PURCHASE GIFT CERTIFICATES` | `Gift Certificates` |
+| 11 | `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)` | `Practitioner and Caregiver Instruction` |
+
+### Therapists (Acuity > Calendars)
+
+| # | Find | Replace with |
+|---|---|---|
+| 12 | `Chira at Farmington ` | delete the trailing space |
+| 13 | `Wina training at Farmington` | decide if this is a real listing or a test entry |
+
+### Booking categories (Acuity > Appointment Types)
+
+Renamed 2026-12-15. **This is the risky group.** Renaming an appointment type can
+affect bookings and packages already tied to the old name.
+
+| # | Old | New |
+|---|---|---|
+| 14 | `BOOK CLINICAL THERAPEUTIC MASSAGE SESSION` | `Clinical Therapeutic Massage` |
+| 15 | `BOOK THERAPEUTIC ASSISTED STRETCHING SESSION` | `Assisted Stretching` |
+| 16 | `BOOK THERAPEUTIC CRANIOSACRAL/MIGRAINE SESSION` | `Craniosacral / Migraine` |
+| 17 | `BOOK THERAPEUTIC DEEP TISSUE MASSAGE SESSION` | `Deep Tissue Massage` |
+| 18 | `BOOK THERAPEUTIC FOOT MASSAGE SESSION` | `Foot Massage` |
+| 19 | `BOOK THERAPEUTIC PRENATAL MASSAGE SESSION` | `Prenatal Massage` |
+| 20 | `BOOK THERAPEUTIC SWEDISH MASSAGE SESSION` | `Swedish Massage` |
+| 21 | `BOOK THERAPEUTIC TRADITIONAL THAI MASSAGE SESSION` | `Traditional Thai Massage` |
+
+Rows 7, 8 and 12 are invisible spaces. Click into the field, press End, then
+Backspace once. Everything else is a retyped value.
+
+After rows 14 to 21, repoint the Airo deep links with the new segments in
+section 7. The old segments stop matching immediately.

@@ -189,16 +189,14 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
   Oswald import are gone.
 - Price ladder: 30/45/60/90/120 min = $75/$105/$145/$195/$265. Add-ons $30 folded
   in, $40 extra 15 min, $75 extra 30 min. Instruction $250/$375.
-- Booking categories, eight, one session each: `BOOK CLINICAL THERAPEUTIC MASSAGE
-  SESSION`, `BOOK THERAPEUTIC ASSISTED STRETCHING SESSION`, `BOOK THERAPEUTIC
-  CRANIOSACRAL/MIGRAINE SESSION`, `BOOK THERAPEUTIC DEEP TISSUE MASSAGE SESSION`,
-  `BOOK THERAPEUTIC FOOT MASSAGE SESSION`, `BOOK THERAPEUTIC PRENATAL MASSAGE
-  SESSION`, `BOOK THERAPEUTIC SWEDISH MASSAGE SESSION`, `BOOK THERAPEUTIC
-  TRADITIONAL THAI MASSAGE SESSION`. The deep links in `site-pages-copy.md`
-  section 7 encode these names.
+- Booking categories, eight, one session each. Renamed to Title Case
+  2026-12-15, they were `BOOK THERAPEUTIC ... SESSION` before: `Clinical
+  Therapeutic Massage`, `Assisted Stretching`, `Craniosacral / Migraine`,
+  `Deep Tissue Massage`, `Foot Massage`, `Prenatal Massage`, `Swedish
+  Massage`, `Traditional Thai Massage`. The deep links in
+  `site-pages-copy.md` section 7 encode the new names.
 - Store categories in display order: `CURRENT SPECIAL: Holiday Special (Offer ends
-  01/10/2027)`, then `PURCHASE GIFT CERTIFICATE DEALS` (includes the misnamed
-  `$550 Discount Deal`), `PURCHASE GIFT CERTIFICATES`, and
+  01/10/2027)`, then the gift certificate deals, gift certificates, and
   `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)`.
 
 ## Things that look broken but are not
@@ -213,21 +211,35 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
 
 ## Open items
 
-1. Click one deep link from section 7 of `site-pages-copy.md` in a browser, and
-   test the documented `?appointmentType=category:<name>` form against it. Keep
-   whichever lands on the right step. The only unverified step.
-2. Book page: embed the scheduler with Acuity's official embed snippet, per
+1. **Rename the Acuity categories and prices.** This is a list of typed edits in
+   Acuity admin, none of it can be done from this repo. Full table in
+   `site-pages-copy.md`. Products: five prices need thousands separators,
+   `$550 Discount Deal` becomes `$550 Gift Certificate Deal`, and `$265 Gift
+   Certificate` has a trailing space. Categories: the eight booking categories go
+   Title Case, and the store categories lose their caps. Therapists: `Chira at
+   Farmington` has a trailing space. Rows 1 to 9 are safe. Renaming appointment
+   types is the risky part, it can affect bookings and packages already tied to
+   the old name.
+2. **Repoint the Airo deep links.** Section 7 of `site-pages-copy.md` has the new
+   encoded segments. Every existing Airo button still points at the old
+   `BOOK%20CLINICAL%20...` form and will miss once the rename lands.
+3. **Verify a deep link in a real browser before trusting any of them.** The
+   `?appointmentType=` param form is confirmed dead, it returns a byte-identical
+   page for any value. The path form is what section 7 documents, and it is
+   still unconfirmed because Acuity filters client-side.
+4. Book page: embed the scheduler with Acuity's official embed snippet, per
    section 9 of the copy doc. Airo confirmed custom-HTML support 2026-12-04.
-3. Rename the `$550 Discount Deal` in the store.
-4. Set every service and calendar colour to `#17103a` in Acuity > Services and
+5. Set every service and calendar colour to `#17103a` in Acuity > Services and
    Acuity > Calendars, then delete the rainbow-neutralising rule from the sheet.
-5. Airo: nav shape, the Services and Rates links, and the Book-page embed,
+6. Airo: nav shape, the Services and Rates links, and the Book-page embed,
    sections 7 through 9 of the copy doc.
-6. Gift terms on the store product list, deferred. The business description
+7. `Wina training at Farmington` shows as a bookable therapist, the other three
+   do not carry that suffix. Looks like a test entry left in.
+8. Gift terms on the store product list, deferred. The business description
    field does not render there and CSS cannot be scoped to one surface. The
    `catalogCheckoutTerms` field holds the terms for checkout, which is a
    different place. Remaining option is the per-product Description field in
    Acuity, which repeats on every card.
-7. Check `catalogCheckoutTerms` for leftover test content. It had a dead
+9. Check `catalogCheckoutTerms` for leftover test content. It had a dead
    `/testing%20link` paragraph in it; cleaned 2026-12-15, but confirm the
    paste landed.
