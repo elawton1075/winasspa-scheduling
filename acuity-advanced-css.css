@@ -201,6 +201,53 @@ body{
   letter-spacing:.005em;
 }
 
+/* Store heading renamed to "Gift certificates" ------------------------
+ Acuity hardcodes the catalog step title as "Products and Packages". It is a
+ translation string in the catalog bundle, `t("Products and Packages")`, so no
+ account setting changes it and no field feeds it.
+
+ The swap hides Acuity's text and paints ours in its place. The heading
+ markup is a div.step-title wrapping an h2, and the text node carries the
+ stable id `products-packages-step-title`, which Acuity itself exposes as
+ `titleReplaceableTextId` and which is on its documented supported-selector
+ list. An id is the right hook here, it is not an emotion hash.
+
+ Limits of this, accepted deliberately:
+
+ - It is a visual swap. The page source and screen readers still announce
+   "Products and Packages", because that is the text in the DOM.
+ - The id only exists on the catalog step, so the booking titles are
+   untouched. Booking emits `.step-title` too, with different ids.
+ - If Acuity renames that id, the real heading reappears underneath ours
+   and both show. Check the store heading after any Acuity deploy. */
+.step-title h2{
+  /* Zero out the real text but keep the element, so the layout height
+   Acuity reserves is still there for the replacement to sit in. */
+  font-size:0 !important;
+  line-height:0 !important;
+  color:transparent !important;
+}
+
+/* The replacement text. Painted on the h2 itself rather than the wrapper,
+ because the h2 is the element that carries the id, so scoping to the id is
+ what keeps this off the booking titles.
+ Collapsing the h2 with font-size:0 hides its text but still lets its own
+ pseudo-element paint, which is the same trick the old banner used.
+ Single-line content string, no backslashes: the field kills a rule over a
+ newline inside content and strips backslashes. */
+.step-title h2#products-packages-step-title::after{
+  content:"Gift certificates";
+  display:block;
+  font-family:'Marcellus',Georgia,serif;
+  font-weight:400;
+  font-size:1.7rem;
+  line-height:1.3;
+  color:var(--wn-navy);
+  letter-spacing:.005em;
+  text-align:center;
+  width:100%;
+}
+
 .select-label{
   font-family:'Poppins',sans-serif;
   font-size:.72rem;
