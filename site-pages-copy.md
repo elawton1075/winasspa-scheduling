@@ -394,7 +394,7 @@ repo or from CSS, and CSS cannot rewrite text at all, only style it.
 | 8 | Double space in the Holiday Special category | 4 products, clients see it |
 | 12, 13 | Therapist names | skipped, see below |
 | 8 | Double space in the Holiday Special category | **closed on purpose**, see below |
-| — | Confirm the six new appointment types are meant to be bookable | hot stone, lymphatic, myofascial, consultation, deep tissue bodywork, swedish/relaxation |
+| — | Nothing open here | see the note below about the six appointment types |
 
 Row 11 is listed under store categories in the old table below, which was
 wrong. `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)` is one of the
@@ -471,3 +471,16 @@ Backspace once. Everything else is a retyped value.
 
 After rows 14 to 21, repoint the Airo deep links with the new segments in
 section 7. The old segments stop matching immediately.
+
+
+### False alarm: the six appointment types
+
+Hot stone, lymphatic drainage, myofascial release, consultation with Wina, deep
+tissue bodywork and swedish/relaxation bodywork appeared in an Acuity admin list
+but are not in the live booking data. Checked 2026-12-15 against the full
+booking payload: none of them are appointment types. The words do appear in the
+payload, as add-on entries, which is what made them look present.
+
+The nine live booking categories are all correct and all renamed. Nothing was
+missing or broken. An Acuity admin list shows appointment types that are not
+published yet, so a name being visible there does not mean clients can book it.
