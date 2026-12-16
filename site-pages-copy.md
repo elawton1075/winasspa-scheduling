@@ -245,13 +245,13 @@ router sees it.
     // not have to agree: the key is a lookup, the segment is the URL.
     const SERVICE_URLS: Record<string, string> = {
       'Clinical Therapeutic Massage':              BASE + encodeURIComponent('Clinical Therapeutic Massage'),
-      'Therapeutic Prenatal Massage':              BASE + encodeURIComponent('Prenatal Massage'),
-      'Therapeutic Traditional Thai Massage':      BASE + encodeURIComponent('Traditional Thai Massage'),
-      'Therapeutic Deep Tissue Massage':           BASE + encodeURIComponent('Deep Tissue Massage'),
-      'Therapeutic Swedish Massage':               BASE + encodeURIComponent('Swedish Massage'),
-      'Therapeutic Foot Massage':                  BASE + encodeURIComponent('Foot Massage'),
-      'Therapeutic Craniosacral/Migraine Therapy': BASE + encodeURIComponent('Craniosacral / Migraine'),
-      'Therapeutic Assisted Stretching':           BASE + encodeURIComponent('Assisted Stretching'),
+      'Therapeutic Prenatal Massage':              BASE + encodeURIComponent('Therapeutic Prenatal Massage'),
+      'Therapeutic Traditional Thai Massage':      BASE + encodeURIComponent('Therapeutic Traditional Thai Massage'),
+      'Therapeutic Deep Tissue Massage':           BASE + encodeURIComponent('Therapeutic Deep Tissue Massage'),
+      'Therapeutic Swedish Massage':               BASE + encodeURIComponent('Therapeutic Swedish Massage'),
+      'Therapeutic Foot Massage':                  BASE + encodeURIComponent('Therapeutic Foot Massage'),
+      'Therapeutic Craniosacral/Migraine Therapy': BASE + encodeURIComponent('Therapeutic Craniosacral / Migraine'),
+      'Therapeutic Assisted Stretching':           BASE + encodeURIComponent('Therapeutic Assisted Stretching'),
     };
 
 `encodeURIComponent` is preferred over hand-written escapes for one reason: the
@@ -261,16 +261,27 @@ browser do it removes that class of mistake.
 
 If the literal strings are wanted instead, single-encoded, they are:
 
-| Service key in content | Acuity category | Segment |
+Every Acuity category keeps the `Therapeutic` prefix, so the content key and
+the category name are the same string. That is deliberate: one name to keep
+straight instead of two that have to be kept in sync by eye.
+
+| Service key in content | Acuity category | Encoded segment |
 |---|---|---|
 | `Clinical Therapeutic Massage` | `Clinical Therapeutic Massage` | `Clinical%20Therapeutic%20Massage` |
-| `Therapeutic Prenatal Massage` | `Prenatal Massage` | `Prenatal%20Massage` |
-| `Therapeutic Traditional Thai Massage` | `Traditional Thai Massage` | `Traditional%20Thai%20Massage` |
-| `Therapeutic Deep Tissue Massage` | `Deep Tissue Massage` | `Deep%20Tissue%20Massage` |
-| `Therapeutic Swedish Massage` | `Swedish Massage` | `Swedish%20Massage` |
-| `Therapeutic Foot Massage` | `Foot Massage` | `Foot%20Massage` |
-| `Therapeutic Craniosacral/Migraine Therapy` | `Craniosacral / Migraine` | `Craniosacral%20%2F%20Migraine` |
-| `Therapeutic Assisted Stretching` | `Assisted Stretching` | `Assisted%20Stretching` |
+| `Therapeutic Prenatal Massage` | `Therapeutic Prenatal Massage` | `Therapeutic%20Prenatal%20Massage` |
+| `Therapeutic Traditional Thai Massage` | `Therapeutic Traditional Thai Massage` | `Therapeutic%20Traditional%20Thai%20Massage` |
+| `Therapeutic Deep Tissue Massage` | `Therapeutic Deep Tissue Massage` | `Therapeutic%20Deep%20Tissue%20Massage` |
+| `Therapeutic Swedish Massage` | `Therapeutic Swedish Massage` | `Therapeutic%20Swedish%20Massage` |
+| `Therapeutic Foot Massage` | `Therapeutic Foot Massage` | `Therapeutic%20Foot%20Massage` |
+| `Therapeutic Craniosacral/Migraine Therapy` | `Therapeutic Craniosacral / Migraine` | `Therapeutic%20Craniosacral%20%2F%20Migraine` |
+| `Therapeutic Assisted Stretching` | `Therapeutic Assisted Stretching` | `Therapeutic%20Assisted%20Stretching` |
+
+Seven of the eight are now identical strings on both sides. The first,
+`Clinical Therapeutic Massage`, keeps the word Therapeutic mid-name because
+that is how the service has always been listed. The last differs by one space
+around the slash, the content file has `Craniosacral/Migraine Therapy` while
+the Acuity category is `Craniosacral / Migraine`. Those two are the only ones
+where a typo will cost you.
 
 The map keys must match the service names in the content file exactly, since
 that is how the lookup works. A miss falls back to the general booking URL,
@@ -386,16 +397,23 @@ repo or from CSS, and CSS cannot rewrite text at all, only style it.
 Renamed 2026-12-15. **This is the risky group.** Renaming an appointment type can
 affect bookings and packages already tied to the old name.
 
+The new names keep the `Therapeutic` prefix and drop the `BOOK ... SESSION`
+wrapper, so each Acuity category matches its content key exactly.
+
 | # | Old | New |
 |---|---|---|
 | 14 | `BOOK CLINICAL THERAPEUTIC MASSAGE SESSION` | `Clinical Therapeutic Massage` |
-| 15 | `BOOK THERAPEUTIC ASSISTED STRETCHING SESSION` | `Assisted Stretching` |
-| 16 | `BOOK THERAPEUTIC CRANIOSACRAL/MIGRAINE SESSION` | `Craniosacral / Migraine` |
-| 17 | `BOOK THERAPEUTIC DEEP TISSUE MASSAGE SESSION` | `Deep Tissue Massage` |
-| 18 | `BOOK THERAPEUTIC FOOT MASSAGE SESSION` | `Foot Massage` |
-| 19 | `BOOK THERAPEUTIC PRENATAL MASSAGE SESSION` | `Prenatal Massage` |
-| 20 | `BOOK THERAPEUTIC SWEDISH MASSAGE SESSION` | `Swedish Massage` |
-| 21 | `BOOK THERAPEUTIC TRADITIONAL THAI MASSAGE SESSION` | `Traditional Thai Massage` |
+| 15 | `BOOK THERAPEUTIC ASSISTED STRETCHING SESSION` | `Therapeutic Assisted Stretching` |
+| 16 | `BOOK THERAPEUTIC CRANIOSACRAL/MIGRAINE SESSION` | `Therapeutic Craniosacral / Migraine` |
+| 17 | `BOOK THERAPEUTIC DEEP TISSUE MASSAGE SESSION` | `Therapeutic Deep Tissue Massage` |
+| 18 | `BOOK THERAPEUTIC FOOT MASSAGE SESSION` | `Therapeutic Foot Massage` |
+| 19 | `BOOK THERAPEUTIC PRENATAL MASSAGE SESSION` | `Therapeutic Prenatal Massage` |
+| 20 | `BOOK THERAPEUTIC SWEDISH MASSAGE SESSION` | `Therapeutic Swedish Massage` |
+| 21 | `BOOK THERAPEUTIC TRADITIONAL THAI MASSAGE SESSION` | `Therapeutic Traditional Thai Massage` |
+
+Type row 16 exactly as written, with spaces on both sides of the slash. The
+content key has no spaces there, `Craniosacral/Migraine Therapy`, so the two
+are not interchangeable and a missing space breaks the deep link.
 
 Rows 7, 8 and 12 are invisible spaces. Click into the field, press End, then
 Backspace once. Everything else is a retyped value.

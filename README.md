@@ -189,12 +189,14 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
   Oswald import are gone.
 - Price ladder: 30/45/60/90/120 min = $75/$105/$145/$195/$265. Add-ons $30 folded
   in, $40 extra 15 min, $75 extra 30 min. Instruction $250/$375.
-- Booking categories, eight, one session each. Renamed to Title Case
-  2026-12-15, they were `BOOK THERAPEUTIC ... SESSION` before: `Clinical
-  Therapeutic Massage`, `Assisted Stretching`, `Craniosacral / Migraine`,
-  `Deep Tissue Massage`, `Foot Massage`, `Prenatal Massage`, `Swedish
-  Massage`, `Traditional Thai Massage`. The deep links in
-  `site-pages-copy.md` section 7 encode the new names.
+- Booking categories, eight, one session each. Renamed 2026-12-15 to Title
+  Case, keeping the `Therapeutic` prefix and dropping the `BOOK ... SESSION`
+  wrapper: `Clinical Therapeutic Massage`, `Therapeutic Assisted Stretching`,
+  `Therapeutic Craniosacral / Migraine`, `Therapeutic Deep Tissue Massage`,
+  `Therapeutic Foot Massage`, `Therapeutic Prenatal Massage`,
+  `Therapeutic Swedish Massage`, `Therapeutic Traditional Thai Massage`.
+  Each matches its content key exactly. The deep links in
+  `site-pages-copy.md` section 7 encode these names.
 - Store categories in display order: `CURRENT SPECIAL: Holiday Special (Offer ends
   01/10/2027)`, then the gift certificate deals, gift certificates, and
   `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)`.
