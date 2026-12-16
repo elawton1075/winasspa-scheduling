@@ -20,6 +20,7 @@ why a value is what it is, so every non-obvious decision is written down here.
 | `acuity-advanced-css.css` | Nothing | Annotated reference copy. Too large to read in the Acuity field. |
 | `acuity-description.html` | Acuity > Scheduling Page > Scheduling instructions | Booking page instructions. |
 | `acuity-catalog-description.html` | Acuity > business description field | Back link and booking copy. **Booking surface only**, the store does not render this field. See below. |
+| `acuity-catalog-checkout-terms.html` | Acuity > `catalogCheckoutTerms` field | Gift certificate terms for the store checkout. Terms only, no back link. |
 | `site-pages-copy.md` | Nothing | Page copy, deep-link table (section 7), nav plan (section 8), order to apply changes (section 6). |
 | `booking-instructions.html`, `acuity-description-old.html` | Nothing | Older versions. Reference only. |
 | `logo/`, `download.png` | Nothing | Brand source, the navy oval logo, plus mockups. |
@@ -222,6 +223,11 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
    Acuity > Calendars, then delete the rainbow-neutralising rule from the sheet.
 5. Airo: nav shape, the Services and Rates links, and the Book-page embed,
    sections 7 through 9 of the copy doc.
-6. Gift terms on the store, deferred. The description field does not render
-   there and CSS cannot be scoped to one surface. Options are the per-product
-   Description field in Acuity, or terms on the website. See above.
+6. Gift terms on the store product list, deferred. The business description
+   field does not render there and CSS cannot be scoped to one surface. The
+   `catalogCheckoutTerms` field holds the terms for checkout, which is a
+   different place. Remaining option is the per-product Description field in
+   Acuity, which repeats on every card.
+7. Check `catalogCheckoutTerms` for leftover test content. It had a dead
+   `/testing%20link` paragraph in it; cleaned 2026-12-15, but confirm the
+   paste landed.

@@ -21,7 +21,8 @@ Live surfaces:
 | `acuity-advanced-css.css` | Annotated reference copy of the stylesheet. Not pasted directly, it is too large to be worth reading in the Acuity field. |
 | `acuity-advanced-css-nocomments.css` | **Paste this one.** Same rules, comments stripped. Verified rule-for-rule identical to the annotated file. |
 | `acuity-description.html` | Booking page scheduling instructions. Goes in Acuity > Scheduling Page > Scheduling instructions. |
-| `acuity-catalog-description.html` | Gift store back link and terms. Written for a field that does not render it. See the dead ends section. |
+| `acuity-catalog-description.html` | Business description field. Booking surface only, the store does not render it. See the dead ends section. |
+| `acuity-catalog-checkout-terms.html` | `catalogCheckoutTerms` field. Gift certificate terms shown at store checkout. |
 | `booking-instructions.html`, `acuity-description-old.html` | Older versions. Reference only, do not paste. |
 | `site-pages-copy.md` | Page copy, deep-link table, nav plan, order to apply changes. |
 | `logo/`, `download.png` | Brand source, the navy oval logo, plus business-card and merch mockups. |
@@ -121,6 +122,31 @@ note in this file, that the store does not render the field, was correct.
 Consequence: the back link and gift terms cannot be shown on the store via
 that field at all. `acuity-catalog-description.html` only ever affects the
 booking surface, where the field does render.
+
+## THE STORE HAS ITS OWN TERMS FIELD: `catalogCheckoutTerms`
+
+A separate field from the business description, and the one that actually
+holds gift certificate terms for the store. Found 2026-12-15 while cleaning
+up a dead link that had been left in it.
+
+The payload key is `catalogCheckoutTerms`, delivered on both surfaces. Its
+content is `acuity-catalog-checkout-terms.html`.
+
+Do not confuse the three description-ish fields, this has caused churn:
+
+| Field | Payload key | Where it shows |
+|---|---|---|
+| Business description | `description` | Booking only. The store does not render it. |
+| Checkout terms | `catalogCheckoutTerms` | Gift certificate terms for the store. |
+| Scheduling instructions | separate, Acuity > Scheduling Pages | Booking page instructions. |
+
+Leftover test content had accumulated in `catalogCheckoutTerms`: a
+paragraph whose href was `/testing%20link` with the real site URL as its
+visible text, so it looked like a working link and went nowhere. It also
+carried a back link and a gift intro duplicating the scheduling
+instructions. Cleaned to terms only.
+
+If a stray link shows up on the store again, check this field first.
 
 ## THERE IS NO SURFACE-SPECIFIC CSS SCOPE
 
