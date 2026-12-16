@@ -525,11 +525,17 @@ body.is-embedded .business-container{
 
 /* nowrap and a min-width so a short label like "Select" and a long one like
  "Add to cart" render at a consistent size, and the text never wraps inside
- the pill on a narrow column. */
+ the pill on a narrow column.
+
+ flex-shrink:0 keeps the pill from being squeezed to nothing when it shares
+ a flex row with a long name. The min-width is dropped on mobile, see the
+ breakpoint at the end of this file, where 110px plus a long therapist name
+ is wider than the screen. */
 .select-item .btn{
   padding:9px 22px !important;
   font-size:.85rem !important;
   white-space:nowrap;
+  flex-shrink:0;
   min-width:110px;
   text-align:center;
 }
@@ -1073,9 +1079,33 @@ body.is-embedded .business-container{
     padding:10px 16px !important;
   }
 
+  /* Therapist rows stack on a phone. Name and Select pill side by side do
+ not fit: a long name like "Wina training at Farmington" plus a 110px pill
+ plus the gap is wider than a 375px screen once card padding is taken off,
+ so the name squashed or the pill clipped. Stacking gives each its own line
+ and keeps the button full width, which is also easier to hit with a thumb. */
+  #pylon .select-calendar .select-item,
+  #pylon .select-calendar .select-item-box,
+  #pylon .select-calendar .select-item div{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+
+  #pylon .select-calendar .select-item .btn,
+  #pylon .select-calendar .select-item-box .btn{
+    min-width:0;
+    width:100%;
+  }
+
+  /* The 2-column step grid is too narrow to read on a phone, and the grid
+ rule now matches the list wherever it sits, so undo it explicitly rather
+ than relying on the older narrower selector below. */
   .business-description-container.business-description-container ol{
     display:block !important;
     column-gap:0 !important;
+    grid-template-rows:none !important;
+    grid-auto-flow:row !important;
   }
 
   /* Tighter side inset on the instructions card blocks for phones. The

@@ -323,6 +323,7 @@ body.is-embedded .business-container{
   padding:9px 22px !important;
   font-size:.85rem !important;
   white-space:nowrap;
+  flex-shrink:0;
   min-width:110px;
   text-align:center;
 }
@@ -576,9 +577,23 @@ body.is-embedded .business-container{
   #pylon .select-calendar .select-item-box{
     padding:10px 16px !important;
   }
+  #pylon .select-calendar .select-item,
+  #pylon .select-calendar .select-item-box,
+  #pylon .select-calendar .select-item div{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+  #pylon .select-calendar .select-item .btn,
+  #pylon .select-calendar .select-item-box .btn{
+    min-width:0;
+    width:100%;
+  }
   .business-description-container.business-description-container ol{
     display:block !important;
     column-gap:0 !important;
+    grid-template-rows:none !important;
+    grid-auto-flow:row !important;
   }
   .business-description-container.business-description-container h2,
   .business-description-container.business-description-container ol,
