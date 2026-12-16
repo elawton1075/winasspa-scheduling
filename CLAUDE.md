@@ -103,31 +103,59 @@ Structure that matters:
   is a sibling `ul`, not a child.
 - Each category renders its own `.select-label`.
 
-## THE GIFT STORE BACK LINK WORKS, VIA THE DESCRIPTION FIELD
+## THE STORE DOES NOT RENDER THE DESCRIPTION FIELD. DO NOT RETRY THIS.
 
-Checked against the live catalog page, which corrects an earlier note here
-that claimed a clickable back link was impossible. It is possible, just not
-in CSS.
+Settled 2026-12-15 by looking at the rendered store page. Nothing appears
+between the business name and the product list, on any category, filtered
+or unfiltered. The business `description` field is stored and delivered to
+the catalog, and the catalog does not render it.
 
-The catalog's `Header` component renders `.business-description-container`
-from the business `description` field, the same component and the same
-field the booking page uses. Verified in the catalog bundle, which
-destructures `{billingLevel, description, logoUrl, name, showBusinessName}`
-off the business object. The live page returns that field with a real
-`<a href>`, so `acuity-catalog-description.html` produces a genuinely
-clickable back link. Paste it into the business description field.
+**This was got wrong once already, and the mistake is worth understanding
+so it does not repeat.** The catalog page's `BUSINESS` JSON object contains
+a `description` key holding the full field, and the `Header` component in
+the catalog bundle destructures it. Both are true. Neither means the field
+appears. Data being delivered is not the same as the UI showing it, and
+reading the payload made it look confirmed when it was not. The earlier
+note in this file, that the store does not render the field, was correct.
 
-Tradeoff: that field is shared with the booking page, so whatever goes in
-it appears on both surfaces. Check both after pasting.
+Consequence: the back link and gift terms cannot be shown on the store via
+that field at all. `acuity-catalog-description.html` only ever affects the
+booking surface, where the field does render.
 
-Routes that are still dead:
+## THERE IS NO SURFACE-SPECIFIC CSS SCOPE
+
+Custom CSS reaches both surfaces and nothing in the delivered HTML can tell
+them apart. Compared side by side, booking and catalog both emit
+`<div id="secondo-container">`, both render `#pylon`, same `<body>`, and the
+only difference in the server HTML is which JS bundle loads,
+`main.en-US.*` versus `catalog.en-US.*`. A script tag is not a selector.
+
+So any rule scoped to `.select-label`, `#pylon`, or the shared containers
+lands on booking as well. This is the mechanism behind the gift banner
+appearing on the appointment step: the rules were not wrong, they were
+unscopeable. Do not write a rule that is meant for one surface only.
+
+## GIFT TERMS ON THE STORE: DEFERRED
+
+Eleanor's call 2026-12-15, leave the store without terms for now. Scheduling
+is clean and that was the priority.
+
+If this is picked up later, the route that actually renders is the
+per-product Description field in Acuity. It shows under the product name on
+each store card. It repeats the text on every card in the category, so it is
+a trade of repetition for visibility. Terms on winastherapeuticmassage.com
+and linked is the other option.
+
+Routes that are dead on the store:
 
 | Route | Result |
 |---|---|
-| CSS pseudo-element | Cannot carry an `href`. Hard browser limit. This is why the banner was removed from the sheet. |
+| Business description field | Delivered to the catalog and not rendered. See above. |
+| CSS pseudo-element | Cannot carry an `href`. Hard browser limit. Also unscopeable, so it leaked onto booking. |
 | Product description field | Renders as plain text, no HTML. Tags would show literally. |
 | Business logo | A bare `img`, no wrapper, no click handler. |
 | `:has()` to target the first category only | Rejected by the validator. |
+| Any CSS meant for one surface only | No surface-specific selector exists. See above. |
 
 Embedding the store on winastherapeuticmassage.com would also give a real
 link, since Airo supports custom HTML. Acuity documents embedding for

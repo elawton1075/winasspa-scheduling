@@ -19,7 +19,7 @@ why a value is what it is, so every non-obvious decision is written down here.
 | `acuity-advanced-css-nocomments.css` | Acuity > Account Settings > Advanced > Custom CSS | **This is the one to paste.** Comments stripped, same rules as the annotated copy. |
 | `acuity-advanced-css.css` | Nothing | Annotated reference copy. Too large to read in the Acuity field. |
 | `acuity-description.html` | Acuity > Scheduling Page > Scheduling instructions | Booking page instructions. |
-| `acuity-catalog-description.html` | Acuity > business description field | Back link and gift terms. **Shared with the booking page**, see below. |
+| `acuity-catalog-description.html` | Acuity > business description field | Back link and booking copy. **Booking surface only**, the store does not render this field. See below. |
 | `site-pages-copy.md` | Nothing | Page copy, deep-link table (section 7), nav plan (section 8), order to apply changes (section 6). |
 | `booking-instructions.html`, `acuity-description-old.html` | Nothing | Older versions. Reference only. |
 | `logo/`, `download.png` | Nothing | Brand source, the navy oval logo, plus mockups. |
@@ -101,42 +101,44 @@ There is **no** `.product-name` and **no** `.price-container`.
 - On the store, each category renders its own `.select-label`, and the product
   list is a sibling `ul`, not a child.
 
-## The back link and gift terms do work on the store
+## The store does not render the description field
 
-Checked against the live catalog page. This corrects an earlier note in this
-repo's own docs that claimed it was impossible.
+Nothing appears on the gift store between the business name and the product
+list. The business `description` field is stored and delivered to the catalog,
+and the catalog does not render it. Checked against the rendered page.
 
-The catalog's `Header` component renders `.business-description-container` from
-the business `description` field, the same component and field the booking page
-uses. Verified in the catalog bundle, which destructures
-`{billingLevel, description, logoUrl, name, showBusinessName}` off the business
-object. The live page returns that field with a real `<a href>`, so
-`acuity-catalog-description.html` gives a genuinely clickable back link.
+Worth understanding how this got recorded as working, because the same wrong
+turn is easy to take again: the catalog page's `BUSINESS` JSON contains the
+full `description` field, and the `Header` component in the catalog bundle
+destructures it. Both true, neither means it displays. Data being delivered
+is not the same as the UI showing it.
 
-What is still not possible, and why the HTML route matters:
+So `acuity-catalog-description.html` affects the booking surface only, where
+the field does render. It cannot put a back link or terms on the store.
 
-| Route | Result |
-|---|---|
-| CSS pseudo-element banner | Cannot carry an `href`. Hard browser limit, so it looked clickable and did nothing. |
-| Product description field | Renders as plain text, no HTML. Tags would show literally. |
-| Business logo | A bare `img`, no wrapper, no click handler. |
+There is also **no surface-specific CSS scope**. Booking and catalog both
+emit `<div id="secondo-container">`, both render `#pylon`, and the only
+difference in the delivered HTML is which JS bundle loads. Any rule scoped to
+the shared containers lands on both surfaces, which is how the gift banner
+ended up on the booking appointment step.
 
-**Tradeoff: the business description field is shared.** Whatever goes in it
-appears on the booking page too. Check both surfaces after pasting.
+Gift terms on the store are **deferred**. If picked up, the route that
+renders is the per-product Description field in Acuity, which repeats on
+every card. Terms on the website and linked is the other option.
 
-## Known open problem: terms print once per category
+## Why the CSS banner was deleted
 
-The gift store has four categories, and each one renders its own
-`.select-label`, so a block scoped to `.select-label` prints four times instead of
-once. Accepted tradeoff for now.
+The sheet used to paint the gift banner and terms with pseudo-elements on
+`.select-label`. Those rules are gone. They could not be fixed, only deleted:
 
-The obvious fix, `div:has(> .select-label):first-child > .select-label`, is dead
-twice over: Acuity's validator rejects `:has()` outright, and `:first-of-type`
-does not help because each category wrapper holds exactly `[label, ul]`, so the
-label is its wrapper's first div of type either way. That still matches one per
-category.
-
-The real fix is the per-package Description field in Acuity, not CSS.
+- Custom CSS reaches both surfaces with no way to tell them apart, so the
+  banner appeared on the booking appointment step.
+- A pseudo-element cannot carry an `href`, so a banner styled like a link did
+  nothing when clicked.
+- The store renders four category labels, so a `.select-label` scope printed
+  the terms four times. Narrowing that needs `:has()`, which Acuity's
+  validator rejects outright, and `:first-of-type` does not help because each
+  category wrapper holds exactly one label.
 
 ## Gift store content
 
@@ -200,6 +202,6 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
    Acuity > Calendars, then delete the rainbow-neutralising rule from the sheet.
 5. Airo: nav shape, the Services and Rates links, and the Book-page embed,
    sections 7 through 9 of the copy doc.
-6. Tidy the stored description field: it currently holds two back links to the
-   same site and a leftover `/testing link`, so the terms appear twice on the
-   live page.
+6. Gift terms on the store, deferred. The description field does not render
+   there and CSS cannot be scoped to one surface. Options are the per-product
+   Description field in Acuity, or terms on the website. See above.
