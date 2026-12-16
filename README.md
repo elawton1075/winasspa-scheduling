@@ -211,6 +211,22 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
 - The booking page hides the business description on some steps by design. That
   is not the field being empty.
 
+## Live state of the Acuity pastes, verified 2026-12-15
+
+Everything below was diffed against what Acuity actually stored, fetched from
+the live pages, not assumed.
+
+| Paste | State |
+|---|---|
+| Custom CSS | live. Stored copy matches `acuity-advanced-css-nocomments.css` rule for rule, 74 rules, nothing stale left over. All eight UI fixes and the mobile breakpoint are in. |
+| Scheduling instructions | live. `gift bundles` no longer appears anywhere on the page. |
+| `catalogCheckoutTerms` | **not pasted.** The dead `/testing%20link` paragraph is still stored. |
+| Business description | not pasted. Low value, booking only, and it duplicates the scheduling instructions. |
+
+The Airo deep links are published and correct. Read from the live site bundle:
+all eight build with `encodeURIComponent`, and every target matches a live
+Acuity category exactly.
+
 ## Open items
 
 1. **Rename the Acuity categories and prices.** This is a list of typed edits in
@@ -242,6 +258,6 @@ Last verified 2026-12-04, and the CSS field re-checked against the live page.
    `catalogCheckoutTerms` field holds the terms for checkout, which is a
    different place. Remaining option is the per-product Description field in
    Acuity, which repeats on every card.
-9. Check `catalogCheckoutTerms` for leftover test content. It had a dead
-   `/testing%20link` paragraph in it; cleaned 2026-12-15, but confirm the
-   paste landed.
+9. **Paste `acuity-catalog-checkout-terms.html`.** Confirmed still open: the
+   dead `/testing%20link` paragraph is still stored in `catalogCheckoutTerms`
+   as of the last check. This is the one paste not done.
