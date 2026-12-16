@@ -295,6 +295,12 @@ The map keys must match the service names in the content file exactly, since
 that is how the lookup works. A miss falls back to the general booking URL,
 which is silent: the visitor sees every category and nothing looks broken.
 
+**The Airo side is fixed and published 2026-12-15.** Read from the live site
+bundle: all eight links build with `encodeURIComponent`, no `%2520` survives,
+and every target matches a live Acuity category exactly. The
+Craniosacral entry correctly encodes `Craniosacral / Migraine` while its
+content key stays `Craniosacral/Migraine Therapy`.
+
 **Still unverified whether these land on the right step.** Acuity's server
 returns a byte-identical page for any segment, a bogus one, and no segment at
 all, so the server cannot be used to test this. Filtering is client-side. Click
@@ -387,7 +393,7 @@ repo or from CSS, and CSS cannot rewrite text at all, only style it.
 |---|---|---|
 | 8 | Double space in the Holiday Special category | 4 products, clients see it |
 | 12, 13 | Therapist names | skipped, see below |
-| — | The Airo encoding fix, `%2520` to `encodeURIComponent` | until this lands no deep link filters anything |
+| 8 | Double space in the Holiday Special category | **closed on purpose**, see below |
 | — | Confirm the six new appointment types are meant to be bookable | hot stone, lymphatic, myofascial, consultation, deep tissue bodywork, swedish/relaxation |
 
 Row 11 is listed under store categories in the old table below, which was
@@ -421,6 +427,12 @@ nine appointment types, so it belongs with rows 14 to 21.
 |---|---|---|
 | 12 | `Chira at Farmington ` | delete the trailing space |
 | 13 | `Wina training at Farmington` | decide if this is a real listing or a test entry |
+
+Row 8 is left as it is on purpose, even though it is a visible flaw. The site's
+gift store link hardcodes the category name as a `?categories=` filter, so the
+double space now exists on both sides and they agree. Removing it from Acuity
+alone would break that filter and clients would land on an empty store. Fixing
+it properly means the four products and the Airo link changing together.
 
 Not done. Eleanor cannot get at these two, so they stay as they are. Both are
 cosmetic anyway, a trailing space nobody sees and a calendar name that only
