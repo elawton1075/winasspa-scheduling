@@ -121,23 +121,6 @@ body{
   color:var(--wn-navy);
   letter-spacing:.005em;
 }
-.step-title h2{
-  font-size:0 !important;
-  line-height:0 !important;
-  color:transparent !important;
-}
-.step-title h2#products-packages-step-title::after{
-  content:"Gift certificates";
-  display:block;
-  font-family:'Marcellus',Georgia,serif;
-  font-weight:400;
-  font-size:1.7rem;
-  line-height:1.3;
-  color:var(--wn-navy);
-  letter-spacing:.005em;
-  text-align:center;
-  width:100%;
-}
 .select-label{
   font-family:'Poppins',sans-serif;
   font-size:.72rem;
