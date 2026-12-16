@@ -140,6 +140,26 @@ The sheet used to paint the gift banner and terms with pseudo-elements on
   validator rejects outright, and `:first-of-type` does not help because each
   category wrapper holds exactly one label.
 
+## There is no "back to appointments" button on the store
+
+Acuity renders that button itself, and decides whether to show it with:
+
+    allowsBack: ({business}) => Object.keys(business.appointmentTypes).length > 0
+
+The catalog payload has `"appointmentTypes":{}`, so it is false and no button
+is created. The booking payload has all eight appointment types, so the same
+rule shows it there. `products` and `calendars` are populated in the catalog
+payload too, only `appointmentTypes` is stripped, so Acuity's server chooses
+per surface. No account setting controls it.
+
+The `#pylon-nav [aria-label="Back to Appointments"]` rules in the sheet still
+matter. They style the real button on booking. They do nothing on the store
+and cannot.
+
+Forcing one would also be wrong if it were possible: the button links to
+`/schedule/{ownerKey}`, which would drop a gift certificate buyer into the
+booking flow mid-purchase.
+
 ## Gift store content
 
 Every gift certificate deal card repeats the identical description, "Our gift

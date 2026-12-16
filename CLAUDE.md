@@ -161,6 +161,40 @@ Embedding the store on winastherapeuticmassage.com would also give a real
 link, since Airo supports custom HTML. Acuity documents embedding for
 `/schedule` only, so `/catalog` would need testing. Not pursued.
 
+## THE "BACK TO APPOINTMENTS" BUTTON CANNOT APPEAR ON THE STORE
+
+Not a styling problem. Acuity's own code decides whether to render the
+button, and on the catalog it decides no.
+
+Read out of `catalog.en-US.*.js`, the cart step definition:
+
+    allowsBack: ({business}) => Object.keys(business.appointmentTypes).length > 0
+
+The catalog page's `BUSINESS` payload has `"appointmentTypes":{}`, empty, so
+that is false and the button is never created. There is no element for CSS
+to style. The booking payload has all eight appointment types, so the same
+rule is true there and the button renders. Same code, different data.
+
+`products` and `calendars` are both populated in the catalog payload. Only
+`appointmentTypes` is stripped, so this is Acuity's server choosing what
+each surface receives, not a setting on the account. Nothing in the admin
+can turn it on.
+
+Acuity handles the empty case on purpose elsewhere. The confirmation step
+falls back to a different label and action, "Back to Products & Packages",
+which calls `stepRestart` instead of navigating to `/schedule`. So the
+missing button on the cart step looks like an oversight in Acuity rather
+than a decision, but either way it is not reachable from CSS.
+
+Why forcing it would be wrong even if it were possible: the button's href
+is `/schedule/{ownerKey}`. It would throw someone buying a gift certificate
+straight into the booking flow, mid-purchase.
+
+The `#pylon-nav [aria-label="Back to Appointments"]` and
+`#back-to-appointments-button` rules in the sheet are therefore **not**
+dead code. They style the real button on booking, which does render. They
+just do nothing on the store, and cannot.
+
 ## GIFT STORE CONTENT
 
 Every gift certificate deal card repeats the identical description, "Our
