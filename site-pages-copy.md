@@ -219,34 +219,68 @@ same, which is what cohesion wants.
 ## 7. Services and Rates page — a link per massage type (added 2026-12-04)
 
 Each of the eight sessions is its own Acuity booking category. Category names were
-changed to Title Case on 2026-12-15, so the encoded segments below use the NEW
-names, not the old `BOOK THERAPEUTIC ... SESSION` ones.
+changed to Title Case on 2026-12-15, so the segments below use the new names.
 
-Base: `https://app.squarespacescheduling.com/schedule/6b24f1f3/category/` … `/appointments`
+## The encoding bug in services.tsx, fixed 2026-12-15
 
-| Massage type | Category name in Acuity | Encoded segment |
+The `SERVICE_URLS` map double-encoded every segment. It used `%2520`, which
+decodes to `%20`, not to a space. The router therefore received the literal text
+`BOOK%20CLINICAL%20...` when the category is `BOOK CLINICAL...` with real spaces.
+The two never match, the lookup missed, and the page fell through to the general
+booking URL showing every category.
+
+That is why no deep link ever filtered anything. It was not Acuity ignoring the
+parameter.
+
+The rule: build the segment with `encodeURIComponent` at runtime, or hand-write
+`%20` exactly once. Never `%2520`. If a pre-encoded string is stored in source,
+it must be single-encoded, because the browser decodes the path once before the
+router sees it.
+
+    const BASE = 'https://app.squarespacescheduling.com/schedule/6b24f1f3/category/';
+
+    // Segments are single-encoded: %20, not %2520.
+    // Keys are the SERVICE names from the content file, which keep the
+    // "Therapeutic" prefix. Only the Acuity CATEGORY names lost it. The two do
+    // not have to agree: the key is a lookup, the segment is the URL.
+    const SERVICE_URLS: Record<string, string> = {
+      'Clinical Therapeutic Massage':              BASE + encodeURIComponent('Clinical Therapeutic Massage'),
+      'Therapeutic Prenatal Massage':              BASE + encodeURIComponent('Prenatal Massage'),
+      'Therapeutic Traditional Thai Massage':      BASE + encodeURIComponent('Traditional Thai Massage'),
+      'Therapeutic Deep Tissue Massage':           BASE + encodeURIComponent('Deep Tissue Massage'),
+      'Therapeutic Swedish Massage':               BASE + encodeURIComponent('Swedish Massage'),
+      'Therapeutic Foot Massage':                  BASE + encodeURIComponent('Foot Massage'),
+      'Therapeutic Craniosacral/Migraine Therapy': BASE + encodeURIComponent('Craniosacral / Migraine'),
+      'Therapeutic Assisted Stretching':           BASE + encodeURIComponent('Assisted Stretching'),
+    };
+
+`encodeURIComponent` is preferred over hand-written escapes for one reason: the
+Craniosacral entry contains a slash. Hand-writing it needs `%2F` and it is easy
+to get wrong, which is where the second half of the same bug was. Letting the
+browser do it removes that class of mistake.
+
+If the literal strings are wanted instead, single-encoded, they are:
+
+| Service key in content | Acuity category | Segment |
 |---|---|---|
-| Clinical Therapeutic Massage | `Clinical Therapeutic Massage` | `Clinical%20Therapeutic%20Massage` |
-| Deep Tissue Massage | `Deep Tissue Massage` | `Deep%20Tissue%20Massage` |
-| Traditional Thai Massage | `Traditional Thai Massage` | `Traditional%20Thai%20Massage` |
-| Swedish Massage | `Swedish Massage` | `Swedish%20Massage` |
-| Assisted Stretching | `Assisted Stretching` | `Assisted%20Stretching` |
-| Craniosacral / Migraine | `Craniosacral / Migraine` | `Craniosacral%20%2F%20Migraine` |
-| Foot Massage | `Foot Massage` | `Foot%20Massage` |
-| Prenatal Massage | `Prenatal Massage` | `Prenatal%20Massage` |
+| `Clinical Therapeutic Massage` | `Clinical Therapeutic Massage` | `Clinical%20Therapeutic%20Massage` |
+| `Therapeutic Prenatal Massage` | `Prenatal Massage` | `Prenatal%20Massage` |
+| `Therapeutic Traditional Thai Massage` | `Traditional Thai Massage` | `Traditional%20Thai%20Massage` |
+| `Therapeutic Deep Tissue Massage` | `Deep Tissue Massage` | `Deep%20Tissue%20Massage` |
+| `Therapeutic Swedish Massage` | `Swedish Massage` | `Swedish%20Massage` |
+| `Therapeutic Foot Massage` | `Foot Massage` | `Foot%20Massage` |
+| `Therapeutic Craniosacral/Migraine Therapy` | `Craniosacral / Migraine` | `Craniosacral%20%2F%20Migraine` |
+| `Therapeutic Assisted Stretching` | `Assisted Stretching` | `Assisted%20Stretching` |
 
-**Every link on this page has to be repointed in Airo after the Acuity
-rename.** The old segments stop matching the moment the category is renamed,
-so any Airo button still pointing at `BOOK%20CLINICAL%20...` will miss.
+The map keys must match the service names in the content file exactly, since
+that is how the lookup works. A miss falls back to the general booking URL,
+which is silent: the visitor sees every category and nothing looks broken.
 
-Unverified, and this is the one risk here: Acuity's server returns a
-byte-identical page for any category segment, a bogus one, and no filter at
-all (checked 2026-12-15, the only difference in the response is the session
-id and a nonce). Filtering is client-side. So nothing above is confirmed to
-actually land on the right step. Click one link in a real browser before
-publishing. If they do not work, point every link at
-`https://app.squarespacescheduling.com/schedule/6b24f1f3` instead and let
-the visitor pick their session.
+**Still unverified whether these land on the right step.** Acuity's server
+returns a byte-identical page for any segment, a bogus one, and no segment at
+all, so the server cannot be used to test this. Filtering is client-side. Click
+one link in a real browser after the rename. Fallback if they misbehave: point
+every link at `https://app.squarespacescheduling.com/schedule/6b24f1f3`.
 
 On the page itself: eight one-line cards (the one-liners are in section 2, step 1), each
 card carrying its own link labelled "Book this session"; then the single price ladder
