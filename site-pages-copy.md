@@ -265,6 +265,9 @@ Every Acuity category keeps the `Therapeutic` prefix, so the content key and
 the category name are the same string. That is deliberate: one name to keep
 straight instead of two that have to be kept in sync by eye.
 
+Verified against the live booking page 2026-12-15, after the rename landed.
+The Acuity category column is what the server actually returns now.
+
 | Service key in content | Acuity category | Encoded segment |
 |---|---|---|
 | `Clinical Therapeutic Massage` | `Clinical Therapeutic Massage` | `Clinical%20Therapeutic%20Massage` |
@@ -275,6 +278,11 @@ straight instead of two that have to be kept in sync by eye.
 | `Therapeutic Foot Massage` | `Therapeutic Foot Massage` | `Therapeutic%20Foot%20Massage` |
 | `Therapeutic Craniosacral/Migraine Therapy` | `Therapeutic Craniosacral / Migraine` | `Therapeutic%20Craniosacral%20%2F%20Migraine` |
 | `Therapeutic Assisted Stretching` | `Therapeutic Assisted Stretching` | `Therapeutic%20Assisted%20Stretching` |
+
+Non-breaking spaces were pasted into three of these names during the rename
+and had to be retyped. Worth checking for after any bulk edit: a non-breaking
+space looks identical to a normal one, so the field reads correctly while the
+deep link silently fails, because the encoded value differs.
 
 Seven of the eight are now identical strings on both sides. The first,
 `Clinical Therapeutic Massage`, keeps the word Therapeutic mid-name because
@@ -370,15 +378,17 @@ repo or from CSS, and CSS cannot rewrite text at all, only style it.
 |---|---|---|
 | 1 to 7 | Product titles, prices, the `$550` rename | verified live |
 | 9, 10 | Store categories to `Gift Certificate Deals` and `Gift Certificates` | verified live |
+| 11 | `Practitioner and Caregiver Instruction (offered by Wina)` | verified live |
+| 14 to 21 | All eight booking categories renamed | verified live |
 
 ### Still open
 
 | Rows | What | Why it matters |
 |---|---|---|
 | 8 | Double space in the Holiday Special category | 4 products, clients see it |
-| 11 | Practitioner instruction category | on the booking side, not the store |
-| 14 to 21 | The eight booking categories | do the Airo encoding fix first |
 | 12, 13 | Therapist names | skipped, see below |
+| — | The Airo encoding fix, `%2520` to `encodeURIComponent` | until this lands no deep link filters anything |
+| — | Confirm the six new appointment types are meant to be bookable | hot stone, lymphatic, myofascial, consultation, deep tissue bodywork, swedish/relaxation |
 
 Row 11 is listed under store categories in the old table below, which was
 wrong. `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)` is one of the
