@@ -364,6 +364,26 @@ so the scheduler can live inside the site instead of linking out.
 Everything here is typed into Acuity admin. None of it can be done from this
 repo or from CSS, and CSS cannot rewrite text at all, only style it.
 
+### Done and verified against the live pages
+
+| Rows | What | State |
+|---|---|---|
+| 1 to 7 | Product titles, prices, the `$550` rename | verified live |
+| 9, 10 | Store categories to `Gift Certificate Deals` and `Gift Certificates` | verified live |
+
+### Still open
+
+| Rows | What | Why it matters |
+|---|---|---|
+| 8 | Double space in the Holiday Special category | 4 products, clients see it |
+| 11 | Practitioner instruction category | on the booking side, not the store |
+| 14 to 21 | The eight booking categories | do the Airo encoding fix first |
+| 12, 13 | Therapist names | skipped, see below |
+
+Row 11 is listed under store categories in the old table below, which was
+wrong. `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)` is one of the
+nine appointment types, so it belongs with rows 14 to 21.
+
 ### Products (Acuity > Products)
 
 | # | Find | Replace with |
@@ -385,12 +405,21 @@ repo or from CSS, and CSS cannot rewrite text at all, only style it.
 | 10 | `PURCHASE GIFT CERTIFICATES` | `Gift Certificates` |
 | 11 | `PRACTITIONER & CAREGIVER INSTRUCTION (offered by Wina)` | `Practitioner and Caregiver Instruction` |
 
-### Therapists (Acuity > Calendars)
+### Therapists (Acuity > Calendars) — SKIPPED 2026-12-15
 
 | # | Find | Replace with |
 |---|---|---|
 | 12 | `Chira at Farmington ` | delete the trailing space |
 | 13 | `Wina training at Farmington` | decide if this is a real listing or a test entry |
+
+Not done. Eleanor cannot get at these two, so they stay as they are. Both are
+cosmetic anyway, a trailing space nobody sees and a calendar name that only
+matters if clients book into it.
+
+Worth knowing if it comes up later: there are eight calendars, not four. The
+`Wina training` calendars exist at both Farmington and New Hudson, so they are
+bookable by clients like any other therapist. If that is meant to be a way to
+block Wina's time rather than offer a service, it should not be selectable.
 
 ### Booking categories (Acuity > Appointment Types)
 
