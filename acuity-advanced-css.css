@@ -217,13 +217,24 @@ body{
   background:transparent;
 }
 
+/* One border weight, 1px. This used to be 3px with a later rule overriding
+ the left edge back to 1px, so three of four sides were heavy and the fourth
+ was not. That is what made the cards look uneven. */
 .select-item,
 .select-item-box{
   background:var(--wn-card);
-  border:3px solid var(--wn-line);
+  border:1px solid var(--wn-line);
   border-radius:var(--wn-r);
-  box-shadow:2px 2px 2px 2px rgba(23,16,58,.05);
+  box-shadow:0 2px 8px rgba(23,16,58,.06);
   transition:box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+/* Catalog cards are li elements stacked directly, with no margin between
+ them, so the borders sat against each other. 12px separates them and
+ matches the gap used elsewhere on the page. Scoped to li because booking
+ cards sit inside a container that already spaces itself. */
+li.select-item{
+  margin-bottom:12px;
 }
 
 .select-item:hover,
@@ -248,21 +259,30 @@ body{
   font-variant-numeric:tabular-nums;
 }
 
-.type-description{
-  font-size:.86rem;
-  line-height:1.6;
-  color:var(--wn-muted);
+/* !important on both, because .select-item p further down this sheet also
+ matches the description, it is a p inside the card, and it sets weight 500
+ and navy. Same specificity, later in the file, so it used to win and the
+ description rendered as bold navy body text instead of quiet supporting
+ copy. Scoped to the card descendant so it beats that rule on order. */
+.select-item .type-description,
+.select-item-box .type-description{
+  font-family:'Poppins','Helvetica Neue',Arial,sans-serif;
+  font-weight:400 !important;
+  font-size:.86rem !important;
+  line-height:1.55 !important;
+  color:var(--wn-muted) !important;
+  text-align:left;
+  margin:4px 0 0;
 }
 
-/* Neutralises the per-service rainbow colours (blue/green/red/purple) so the
- list reads as one brand. Better long term: set every service AND calendar
- colour to #17103a in Acuity then Services and Acuity then Calendars. The calendar
- colour is what tints the day pills and the date grid, including inside the
- iframe embed. */
-.select-item,
-.select-item-box{
-  border-left:1px solid var(--wn-line) !important;
-}
+/* The per-service rainbow border rule is gone. It set border-left to 1px to
+ knock back the per-service accent colour, which left one side light against
+ three heavy sides. The card border is now a single 1px value set once,
+ above.
+
+ Better long term: set every service AND calendar colour to #17103a in Acuity
+ then Services and Acuity then Calendars. The calendar colour is what tints
+ the day pills and the date grid, including inside the iframe embed. */
 
 /* ---------- 5. date and time ----------------------------------------- */
 
@@ -406,9 +426,13 @@ body.is-embedded .business-container{
 
 /* Widen the header column so the card lines up with the category cards
  below it, and keep the column centred once it is narrower than the
- page (without margin:auto the shrunken header pins to the left). */
+ page (without margin:auto the shrunken header pins to the left).
+
+ 900px, not 760px. The description card below is capped at 900px, so a
+ 760px header made the two edges disagree and the block looked off centre
+ against the content underneath it. */
 #pylon header{
-  max-width:760px !important;
+  max-width:900px !important;
   margin:0 auto !important;
 }
 
@@ -443,12 +467,18 @@ body.is-embedded .business-container{
   margin:0 0 8px !important;
 }
 
+/* Bottom padding matters here. These lists sit directly under the purple
+ special box, and a list with zero bottom padding let the next block's
+ corners show through the rounded card, which read as purple slivers
+ poking out behind the rounded corners. Overflow clipped as well, so a
+ long list cannot spill past the card's radius. */
 .business-description-container.business-description-container ol,
 .business-description-container.business-description-container ul{
   columns:2;
   column-gap:28px;
-  margin:0 0 8px !important;
-  padding-left:18px !important;
+  margin:0 0 12px !important;
+  padding:12px 20px 12px 26px !important;
+  overflow:hidden;
 }
 
 .business-description-container.business-description-container ol li,
@@ -493,9 +523,15 @@ body.is-embedded .business-container{
   line-height:1.35;
 }
 
+/* nowrap and a min-width so a short label like "Select" and a long one like
+ "Add to cart" render at a consistent size, and the text never wraps inside
+ the pill on a narrow column. */
 .select-item .btn{
-  padding:8px 22px !important;
+  padding:9px 22px !important;
   font-size:.85rem !important;
+  white-space:nowrap;
+  min-width:110px;
+  text-align:center;
 }
 
 [role="separator"]{
@@ -762,13 +798,24 @@ body.is-embedded .business-container{
   display:none !important;
 }
 
-/* Narrowed alongside the rule above: this 130px right inset exists to clear
- the Select pill on a therapist row. Applied to every .select-item it also
- hit the store's product cards, which carry an "Add to cart" button and an
- image, so the wide inset crushed them. Scoped to the calendar step. */
+/* Therapist rows: even padding, no wide right inset.
+
+ The 130px right inset here existed to stop the Select pill running under
+ the name. It made the row mostly empty space on a wide screen and pushed
+ the button to a fixed position that did not line up between rows whose
+ names differ in length, so the buttons looked ragged.
+
+ Flexbox does it properly instead: the name takes the space it needs, the
+ button is pinned to the far edge, and the gap between them absorbs the
+ difference. The buttons then all sit on the same vertical line at the same
+ width regardless of name length. */
 #pylon .select-calendar .select-item,
 #pylon .select-calendar .select-item-box{
-  padding:10px 130px !important;
+  padding:14px 20px !important;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
 }
 
 /* ---------- 20. 2026-12-05 store cards on the site vocabulary ------ */
@@ -927,14 +974,25 @@ body.is-embedded .business-container{
   text-align:left !important;
 }
 
-/* Descendant form; the child combinator is escaped by Acuity's field. */
+/* Descendant form; the child combinator is escaped by Acuity's field.
+
+ Was justify-content:flex-start, which packed the name and the Select pill
+ together at the left and left all the slack on the right. That is what
+ made the buttons sit at different heights and offsets down a column.
+ Space-between pins the name left and the button right, so every button
+ lines up. */
 #pylon .select-calendar .select-item div{
-  justify-content:flex-start !important;
+  justify-content:space-between !important;
+  align-items:center;
   gap:16px;
 }
 
+/* Was margin:0 on every descendant, which removed the breathing room
+ between the name and the Select pill when the flex gap collapsed on a
+ narrow column. Keep a small floor instead of zeroing everything. */
 #pylon .select-calendar .select-item div *{
-  margin:0 !important;
+  margin-top:0 !important;
+  margin-bottom:0 !important;
 }
 
 /* ---------- 22. 2026-12-05 drop show all / show less --------------- */
@@ -966,52 +1024,41 @@ body.is-embedded .business-container{
   display:none !important;
 }
 
-/* ---------- 23. 2026-12-05 step column nudge ----------------------- */
+/* ---------- 23 and 24. step list columns --------------------------- */
 
-/* Steps 4-6 live in the second column of the split list; widening the
- gutter starts that column a bit further right. */
-.business-description-container.business-description-container p ol{
-  column-gap:56px !important;
-}
+/* Both of these targeted `p ol`, a list nested inside a paragraph. The
+ description markup does not nest lists that way, the paragraph and the
+ list are siblings, so neither rule ever matched and the step lists ran
+ as one long column.
 
-/* ---------- 24. 2026-12-05 step grid ------------------------------- */
-
-/* CSS columns let a full line push into the gutter until the two step
- lists touch. A two-column grid with auto-flow down gives a fixed
- half-split, a real 48px gutter, and rows that line up across the
- gutter (1 with 4, 2 with 5, 3 with 6). */
-.business-description-container.business-description-container p ol{
+ Matches the list wherever it sits in the description card. The doubled
+ class is what beats Acuity's own inline styles on this container.
+ Two columns, split down the middle, with a real gutter. Auto-flow column
+ fills the first column top to bottom before starting the second, so
+ steps 1-3 sit above 4-6 rather than interleaving. */
+.business-description-container.business-description-container ol{
   display:grid !important;
   grid-template-rows:repeat(3,auto);
   grid-auto-flow:column;
   column-gap:48px !important;
   row-gap:4px;
+  columns:auto !important;
+  column-count:auto !important;
 }
 
-/* ---------- 25. 2026-12-05 kill .css-7f8gq7 spacing ---------------- */
+/* ---------- 25. dead hash rule removed ---------------------------- */
 
-/* The app class flagged in the inspector was adding unwanted space;
- reset every space-bearing property on it.
+/* The .css-7f8gq7 spacing reset is deleted.
 
- WARNING 2026-12-16: css-7f8gq7 is an emotion runtime-generated hash.
- Verified by grepping both pylon bundles: none of the observed hash
- classes (css-17dgz1t, css-hkqyca, css-7f8gq7, css-r7nbtc, and the rest)
- appear anywhere in the shipped JavaScript, so they are minted at runtime
- and this rule stops matching the moment Acuity deploys. It is harmless
- while it matches and silently dead when it does not.
- Keep it only if the extra spacing is still visible; otherwise delete the
- block, or re-read the current hash from the inspector and expect to redo
- it after each Acuity update. Do not target css-* hashes for anything
- structural. */
-.css-7f8gq7{
-  letter-spacing:normal !important;
-  word-spacing:normal !important;
-  margin:0 !important;
-  padding:0 !important;
-  gap:0 !important;
-  column-gap:0 !important;
-  row-gap:0 !important;
-}
+ That class is an emotion runtime hash. Verified by grepping both pylon
+ bundles: no css-* hash appears in the shipped JavaScript, so these are
+ minted at render time and change on every Acuity deploy. The rule was
+ dead the moment it stopped matching, and worse, a dead rule invites the
+ next person to chase a spacing bug that does not exist.
+
+ If spacing genuinely needs resetting, target a stable selector read from
+ the bundle, an id or a documented class from Acuity's supported list.
+ Never a css-* hash. */
 
 /* ---------- 26. 2026-12-05 mobile breakpoint ----------------------- */
 
