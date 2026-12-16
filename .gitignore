@@ -1,0 +1,5 @@
+# Logo source archive (the extracted logo/ folder is what we keep)
+logo.zip
+
+# macOS junk
+.DS_Store
